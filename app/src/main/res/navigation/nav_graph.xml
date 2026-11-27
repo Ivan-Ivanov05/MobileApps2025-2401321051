@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/myListFragment">
+
+    <fragment
+        android:id="@+id/myListFragment"
+        android:name="bg.uni_plovdiv.fmi.movietracker.ui.list.MyListFragment"
+        android:label="@string/title_my_list">
+        <action
+            android:id="@+id/action_myList_to_edit"
+            app:destination="@id/editMovieFragment" />
+        <action
+            android:id="@+id/action_myList_to_details"
+            app:destination="@id/detailsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/searchFragment"
+        android:name="bg.uni_plovdiv.fmi.movietracker.ui.search.SearchFragment"
+        android:label="@string/title_search" />
+
+    <fragment
+        android:id="@+id/detailsFragment"
+        android:name="bg.uni_plovdiv.fmi.movietracker.ui.details.DetailsFragment"
+        android:label="@string/title_details">
+        <argument
+            android:name="movieId"
+            app:argType="long" />
+        <action
+            android:id="@+id/action_details_to_edit"
+            app:destination="@id/editMovieFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/editMovieFragment"
+        android:name="bg.uni_plovdiv.fmi.movietracker.ui.edit.EditMovieFragment"
+        android:label="{screenTitle}">
+        <argument
+            android:name="movieId"
+            android:defaultValue="0L"
+            app:argType="long" />
+        <argument
+            android:name="screenTitle"
+            android:defaultValue="Нов филм"
+            app:argType="string" />
+    </fragment>
+</navigation>

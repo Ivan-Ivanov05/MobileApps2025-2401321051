@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Светла тема -->
+    <color name="md_light_primary">#B3261E</color>
+    <color name="md_light_onPrimary">#FFFFFF</color>
+    <color name="md_light_primaryContainer">#FFDAD6</color>
+    <color name="md_light_onPrimaryContainer">#410002</color>
+    <color name="md_light_secondary">#775652</color>
+    <color name="md_light_secondaryContainer">#FFDAD6</color>
+    <color name="md_light_surface">#FFF8F7</color>
+    <color name="md_light_onSurface">#231918</color>
+    <!-- Тъмна тема -->
+    <color name="md_dark_primary">#FFB4AB</color>
+    <color name="md_dark_onPrimary">#690005</color>
+    <color name="md_dark_primaryContainer">#93000A</color>
+    <color name="md_dark_onPrimaryContainer">#FFDAD6</color>
+    <color name="md_dark_secondary">#E7BDB7</color>
+    <color name="md_dark_secondaryContainer">#5D3F3B</color>
+    <color name="md_dark_surface">#1A1110</color>
+    <color name="md_dark_onSurface">#F1DEDC</color>
+
+    <color name="rating_star">#FFC107</color>
+</resources>

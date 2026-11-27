@@ -1,0 +1,58 @@
+<resources>
+    <string name="app_name">MovieTracker</string>
+
+    <!-- Навигация -->
+    <string name="title_my_list">Моят списък</string>
+    <string name="title_search">Търсене</string>
+    <string name="title_details">Детайли</string>
+    <string name="title_add_movie">Нов филм</string>
+    <string name="title_edit_movie">Редакция</string>
+
+    <!-- Моят списък -->
+    <string name="filter_all">Всички</string>
+    <string name="filter_watchlist">За гледане</string>
+    <string name="filter_watched">Гледани</string>
+    <string name="add_movie">Добави филм</string>
+    <string name="empty_list">Списъкът е празен.\nДобави филм с бутона + или от Търсене.</string>
+    <string name="movie_deleted">„%1$s“ е изтрит</string>
+    <string name="undo">Отмени</string>
+
+    <!-- Статус -->
+    <string name="status_watchlist">За гледане</string>
+    <string name="status_watched">Гледан</string>
+    <string name="mark_watched">Маркирай като гледан</string>
+    <string name="mark_watchlist">Върни в „За гледане“</string>
+
+    <!-- Форма -->
+    <string name="hint_title">Заглавие *</string>
+    <string name="hint_year">Година</string>
+    <string name="hint_genre">Жанр</string>
+    <string name="hint_overview">Описание</string>
+    <string name="hint_note">Лична бележка</string>
+    <string name="label_rating">Моята оценка</string>
+    <string name="label_status">Статус</string>
+    <string name="save">Запази</string>
+    <string name="delete">Изтрий</string>
+    <string name="edit">Редактирай</string>
+    <string name="share">Сподели</string>
+    <string name="error_title_required">Заглавието е задължително</string>
+    <string name="error_year_invalid">Невалидна година (1888 – 2100)</string>
+    <string name="error_rating_invalid">Оценката трябва да е от 0 до 5</string>
+    <string name="movie_saved">Филмът е запазен</string>
+
+    <!-- Търсене -->
+    <string name="search_hint">Търси филм (напр. Inception)</string>
+    <string name="search_idle">Въведи заглавие, за да търсиш в онлайн каталога.</string>
+    <string name="search_empty">Няма намерени филми</string>
+    <string name="error_no_internet">Няма интернет връзка. Опитай отново.</string>
+    <string name="error_generic">Нещо се обърка. Опитай отново.</string>
+    <string name="retry">Опитай пак</string>
+    <string name="added_to_list">„%1$s“ е добавен в „За гледане“</string>
+    <string name="already_in_list">„%1$s“ вече е в списъка</string>
+    <string name="add_to_list">Добави в списъка</string>
+
+    <!-- Детайли / Share -->
+    <string name="share_chooser">Сподели филма чрез</string>
+    <string name="no_overview">Няма описание.</string>
+    <string name="poster">Постер</string>
+</resources>

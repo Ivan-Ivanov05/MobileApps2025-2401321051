@@ -1,0 +1,2 @@
+# DTO класовете се парсват от Gson чрез reflection - не трябва да се преименуват.
+-keep class bg.uni_plovdiv.fmi.movietracker.data.remote.** { *; }

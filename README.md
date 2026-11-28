@@ -1,0 +1,113 @@
+# MovieTracker
+
+**Автор:** Иван Иванов · **ФН:** 2401321051
+**Дисциплина:** Мобилни приложения (гл. ас. д-р Георги Пашев)
+**Репо:** `MobileApps2025-2401321051`
+
+---
+
+## 1. Идея
+
+MovieTracker е личен дневник за филми. Потребителят търси филми в онлайн каталог,
+добавя ги в списък **„За гледане“**, а след като ги изгледа – ги маркира като **„Гледани“**,
+поставя оценка (1–5 звезди) и лична бележка. Всеки филм може да бъде споделен с приятели.
+
+## 2. Как работи
+
+1. **Моят списък** (начален екран) – показва всички записани филми от локалната Room база.
+   Филтрира се с чипове *Всички / За гледане / Гледани*.
+   - бутон ✓ върху картата сменя статуса (За гледане ⇄ Гледан);
+   - swipe наляво/надясно изтрива филма, с възможност за **Отмени** (Snackbar).
+2. **Добави филм** (бутон „+“) – форма за ръчно добавяне: заглавие, година, жанр, описание,
+   статус, оценка и бележка. Полетата се валидират (задължително заглавие, година 1888–2100).
+3. **Детайли** (тап върху филм) – постер, описание, оценка и бележка + бутони
+   **Редактирай**, **Сподели** и **Изтрий** (с потвърждение).
+4. **Търсене** – при писане (debounce 400 ms) приложението прави REST заявка към
+   iTunes Search API, показва резултатите с постери и с бутон „+“ ги добавя в списъка.
+   Дубликати не се допускат. Обработени са състоянията *зареждане / празно / няма интернет / грешка*.
+5. **Сподели** – Share Intent (`ACTION_SEND`) изпраща форматиран текст за филма
+   към Viber, Messenger, Gmail и др.
+6. Данните се пазят в SQLite (Room) и **остават след рестарт** на приложението.
+7. Поддържа **светла и тъмна тема** (Material 3 DayNight) според системните настройки.
+
+| Изискване | Реализация |
+|---|---|
+| ≥ 2 екрана + навигация | 4 фрагмента, Navigation Component + BottomNavigationView |
+| UI | Material 3, light/dark тема |
+| Локална БД | Room (`movies` таблица) |
+| CRUD | Create (форма/търсене), Read (списък/детайли), Update (редакция, статус), Delete (swipe, бутон) |
+| Допълнителна функционалност | REST (Retrofit + iTunes Search API), Share Intent |
+| Архитектура | MVVM + Repository + DI (AppContainer) |
+| Тестове | Unit тестове (JUnit + coroutines-test) + UI тест (Espresso) |
+
+## 3. Архитектура
+
+```
+UI (Fragments + ViewBinding)
+   │  наблюдава StateFlow, праща действия
+   ▼
+ViewModel (MyList / Search / Edit / Details)
+   │  извиква
+   ▼
+MovieRepository (interface)  ◄── DefaultMovieRepository
+   │                                  │
+   ├── MovieDao (Room / SQLite)       └── MovieApi (Retrofit / REST)
+```
+
+- **MVVM** – всеки екран има ViewModel, който държи UI състоянието в `StateFlow`
+  и оцелява при завъртане на екрана (configuration change).
+- **Repository** – единствен източник на данни; скрива дали те идват от Room или от мрежата.
+- **Dependency Injection** – `AppContainer` (manual DI) създава Retrofit, Room и Repository
+  веднъж в `MovieTrackerApp`; `AppViewModelProvider.Factory` ги инжектира в ViewModel-ите
+  чрез конструктора. Така в тестовете се подават fake имплементации.
+- **Coroutines + Flow** – Room връща `Flow`, затова списъкът се обновява автоматично.
+
+```
+app/src/main/java/bg/uni_plovdiv/fmi/movietracker/
+├── MovieTrackerApp.kt
+├── di/AppContainer.kt
+├── data/
+│   ├── local/   Movie (Entity), MovieDao, AppDatabase
+│   ├── remote/  MovieApi, DTO + mapper
+│   └── repository/ MovieRepository, DefaultMovieRepository
+├── domain/      MovieStatus, SearchResult, MovieValidator, ShareTextBuilder
+└── ui/          MainActivity, list/, search/, edit/, details/, common/
+```
+
+## 4. Потребителски поток
+
+```
+Старт → Моят списък ──(+)──► Добави филм ──Запази──► Моят списък
+            │  ▲
+            │  └──────────── Редактирай ◄── Детайли ──► Сподели (Share Intent)
+            └──(тап)────────────────────────►    └────► Изтрий
+Долно меню → Търсене ──(пиши)──► резултати ──(+)──► добавен в „За гледане“
+```
+
+## 5. Стъпки за стартиране
+
+1. Клонирай репото: `git clone https://github.com/<user>/MobileApps2025-2401321051.git`
+2. Отвори папката в **Android Studio** (последна стабилна версия) и изчакай Gradle Sync.
+3. Избери емулатор или устройство с **Android 7.0 (API 24)** или по-нов.
+4. Натисни **Run ▶**.
+5. Тестове:
+   - Unit: `./gradlew testDebugUnitTest`
+   - UI (Espresso, нужен е емулатор): `./gradlew connectedDebugAndroidTest`
+6. Release APK: `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`
+
+> Не е нужен API ключ – iTunes Search API е публичен. Търсенето изисква интернет.
+
+## 6. Тестови акаунти
+
+Не са нужни – приложението не използва вход/регистрация. Данните се пазят локално на устройството.
+
+## 7. Скрийншотове
+
+| Моят списък | Търсене | Детайли | Форма | Тъмна тема |
+|---|---|---|---|---|
+| ![list](screenshots/list.png) | ![search](screenshots/search.png) | ![details](screenshots/details.png) | ![edit](screenshots/edit.png) | ![dark](screenshots/dark.png) |
+
+## 8. APK
+
+Готовият файл е в [`/apk/app-release.apk`](apk/app-release.apk) (подписан, ≤ 60 MB).
+Инсталиране: копирай го на телефона и го отвори (разреши „Инсталиране от неизвестни източници“).

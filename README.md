@@ -1,5 +1,7 @@
 # MovieTracker
 
+![Android CI](https://github.com/Ivan-Ivanov05/MobileApps2025-2401321051/actions/workflows/android.yml/badge.svg)
+
 **Автор:** Иван Иванов · **ФН:** 2401321051
 **Дисциплина:** Мобилни приложения (гл. ас. д-р Георги Пашев)
 **Репо:** `MobileApps2025-2401321051`
@@ -90,24 +92,37 @@ app/src/main/java/bg/uni_plovdiv/fmi/movietracker/
 2. Отвори папката в **Android Studio** (последна стабилна версия) и изчакай Gradle Sync.
 3. Избери емулатор или устройство с **Android 7.0 (API 24)** или по-нов.
 4. Натисни **Run ▶**.
-5. Тестове:
-   - Unit: `./gradlew testDebugUnitTest`
-   - UI (Espresso, нужен е емулатор): `./gradlew connectedDebugAndroidTest`
+5. Тестове – виж секция „Тестове и покритие“ по-долу.
 6. Release APK: `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`
 
 > Не е нужен API ключ – iTunes Search API е публичен. Търсенето изисква интернет.
 
-## 6. Тестови акаунти
+## 6. Тестове и покритие
+
+| Вид | Брой | Какво покрива | Команда |
+|---|---|---|---|
+| Unit (JUnit + coroutines-test) | 34 | ViewModel-и, Repository, валидация, mapper, Share текст | `./gradlew testDebugUnitTest` |
+| UI (Espresso) | 2 | Основният сценарий: добавяне на филм → вижда се в списъка | `./gradlew connectedDebugAndroidTest` |
+| Room (instrumented) | 1 | CRUD върху реална in-memory база | `./gradlew connectedDebugAndroidTest` |
+
+- **Покритие (JaCoCo):** `./gradlew createDebugUnitTestCoverageReport` →
+  `app/build/reports/coverage/test/debug/index.html`
+- **CI:** при всеки push GitHub Actions пуска unit тестовете, генерира отчета за покритие и билдва APK
+  (`.github/workflows/android.yml`). Отчетите се качват като artifact „reports“.
+- В unit тестовете се ползват fake имплементации (`FakeMovieDao`, `FakeMovieApi`) – възможно е, защото
+  Repository и API-то се подават през конструктора (DI).
+
+## 7. Тестови акаунти
 
 Не са нужни – приложението не използва вход/регистрация. Данните се пазят локално на устройството.
 
-## 7. Скрийншотове
+## 8. Скрийншотове
 
 | Моят списък | Търсене | Детайли | Форма | Тъмна тема |
 |---|---|---|---|---|
 | ![list](screenshots/list.png) | ![search](screenshots/search.png) | ![details](screenshots/details.png) | ![edit](screenshots/edit.png) | ![dark](screenshots/dark.png) |
 
-## 8. APK
+## 9. APK
 
 Готовият файл е в [`/apk/app-release.apk`](apk/app-release.apk) (подписан, ≤ 60 MB).
 Инсталиране: копирай го на телефона и го отвори (разреши „Инсталиране от неизвестни източници“).

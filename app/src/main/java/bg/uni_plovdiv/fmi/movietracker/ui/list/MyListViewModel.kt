@@ -4,12 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bg.uni_plovdiv.fmi.movietracker.data.local.Movie
 import bg.uni_plovdiv.fmi.movietracker.data.repository.MovieRepository
+import bg.uni_plovdiv.fmi.movietracker.domain.MovieSorter
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieStatus
+import bg.uni_plovdiv.fmi.movietracker.domain.SortOrder
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -19,15 +22,24 @@ class MyListViewModel(private val repository: MovieRepository) : ViewModel() {
     private val _filter = MutableStateFlow<MovieStatus?>(null)
     val filter: StateFlow<MovieStatus?> = _filter.asStateFlow()
 
+    private val _sort = MutableStateFlow(SortOrder.DATE)
+    val sort: StateFlow<SortOrder> = _sort.asStateFlow()
+
     /** Read: списъкът се обновява автоматично при всяка промяна в Room. */
-    val movies: StateFlow<List<Movie>> = _filter
-        .flatMapLatest { repository.observeMovies(it) }
+    val movies: StateFlow<List<Movie>> = combine(
+        _filter.flatMapLatest { repository.observeMovies(it) },
+        _sort,
+    ) { list, order -> MovieSorter.sort(list, order) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     private var lastDeleted: Movie? = null
 
     fun setFilter(status: MovieStatus?) {
         _filter.value = status
+    }
+
+    fun setSort(order: SortOrder) {
+        _sort.value = order
     }
 
     fun toggleStatus(movie: Movie) {

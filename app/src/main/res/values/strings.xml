@@ -16,6 +16,10 @@
     <string name="empty_list">Списъкът е празен.\nДобави филм с бутона + или от Търсене.</string>
     <string name="movie_deleted">„%1$s“ е изтрит</string>
     <string name="undo">Отмени</string>
+    <string name="sort">Сортиране</string>
+    <string name="sort_date">Последно променени</string>
+    <string name="sort_title">По заглавие</string>
+    <string name="sort_rating">По оценка</string>
 
     <!-- Статус -->
     <string name="status_watchlist">За гледане</string>

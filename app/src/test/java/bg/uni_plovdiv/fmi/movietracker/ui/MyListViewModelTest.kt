@@ -3,6 +3,7 @@ package bg.uni_plovdiv.fmi.movietracker.ui
 import bg.uni_plovdiv.fmi.movietracker.data.local.Movie
 import bg.uni_plovdiv.fmi.movietracker.data.repository.DefaultMovieRepository
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieStatus
+import bg.uni_plovdiv.fmi.movietracker.domain.SortOrder
 import bg.uni_plovdiv.fmi.movietracker.fakes.FakeMovieApi
 import bg.uni_plovdiv.fmi.movietracker.fakes.FakeMovieDao
 import bg.uni_plovdiv.fmi.movietracker.fakes.MainDispatcherRule
@@ -67,5 +68,20 @@ class MyListViewModelTest {
         vm.toggleStatus(later)
         advanceUntilIdle()
         assertEquals(MovieStatus.WATCHED, dao.movies.value.first { it.title == "Later" }.status)
+    }
+
+    @Test
+    fun sortByTitle_reordersList() = runTest(mainRule.dispatcher) {
+        repository.saveMovie(Movie(title = "Zodiac"))
+        repository.saveMovie(Movie(title = "Alien"))
+        val vm = MyListViewModel(repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.movies.collect {} }
+        advanceUntilIdle()
+        assertEquals(SortOrder.DATE, vm.sort.value)
+
+        vm.setSort(SortOrder.TITLE)
+        advanceUntilIdle()
+        assertEquals(SortOrder.TITLE, vm.sort.value)
+        assertEquals(listOf("Alien", "Zodiac"), vm.movies.value.map { it.title })
     }
 }

@@ -2,8 +2,12 @@ package bg.uni_plovdiv.fmi.movietracker.ui.list
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.MenuProvider
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -16,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView
 import bg.uni_plovdiv.fmi.movietracker.R
 import bg.uni_plovdiv.fmi.movietracker.databinding.FragmentMyListBinding
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieStatus
+import bg.uni_plovdiv.fmi.movietracker.domain.SortOrder
 import bg.uni_plovdiv.fmi.movietracker.ui.common.AppViewModelProvider
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
@@ -41,6 +46,7 @@ class MyListFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.recyclerMovies.adapter = adapter
         attachSwipeToDelete(binding.recyclerMovies)
+        setupMenu()
 
         binding.filterChips.setOnCheckedStateChangeListener { _, checkedIds ->
             val status = when (checkedIds.firstOrNull()) {
@@ -66,6 +72,39 @@ class MyListFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private fun setupMenu() {
+        requireActivity().addMenuProvider(
+            object : MenuProvider {
+                override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                    menuInflater.inflate(R.menu.menu_my_list, menu)
+                }
+
+                override fun onPrepareMenu(menu: Menu) {
+                    val checkedId = when (viewModel.sort.value) {
+                        SortOrder.DATE -> R.id.sort_date
+                        SortOrder.TITLE -> R.id.sort_title
+                        SortOrder.RATING -> R.id.sort_rating
+                    }
+                    menu.findItem(checkedId)?.isChecked = true
+                }
+
+                override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                    val order = when (menuItem.itemId) {
+                        R.id.sort_date -> SortOrder.DATE
+                        R.id.sort_title -> SortOrder.TITLE
+                        R.id.sort_rating -> SortOrder.RATING
+                        else -> return false
+                    }
+                    viewModel.setSort(order)
+                    requireActivity().invalidateMenu()
+                    return true
+                }
+            },
+            viewLifecycleOwner,
+            Lifecycle.State.RESUMED,
+        )
     }
 
     private fun attachSwipeToDelete(recyclerView: RecyclerView) {

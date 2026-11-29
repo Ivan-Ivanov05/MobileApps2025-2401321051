@@ -7,6 +7,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
 import androidx.core.os.bundleOf
@@ -19,10 +20,12 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import bg.uni_plovdiv.fmi.movietracker.R
+import bg.uni_plovdiv.fmi.movietracker.data.settings.ThemePreferences
 import bg.uni_plovdiv.fmi.movietracker.databinding.FragmentMyListBinding
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieStats
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieStatus
 import bg.uni_plovdiv.fmi.movietracker.domain.SortOrder
+import bg.uni_plovdiv.fmi.movietracker.domain.ThemeMode
 import bg.uni_plovdiv.fmi.movietracker.ui.common.AppViewModelProvider
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
@@ -105,9 +108,19 @@ class MyListFragment : Fragment() {
                         SortOrder.RATING -> R.id.sort_rating
                     }
                     menu.findItem(checkedId)?.isChecked = true
+                    val themeId = when (ThemePreferences(requireContext()).themeMode) {
+                        ThemeMode.SYSTEM -> R.id.theme_system
+                        ThemeMode.LIGHT -> R.id.theme_light
+                        ThemeMode.DARK -> R.id.theme_dark
+                    }
+                    menu.findItem(themeId)?.isChecked = true
                 }
 
                 override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                    themeFor(menuItem.itemId)?.let { mode ->
+                        changeTheme(mode)
+                        return true
+                    }
                     val order = when (menuItem.itemId) {
                         R.id.sort_date -> SortOrder.DATE
                         R.id.sort_title -> SortOrder.TITLE
@@ -122,6 +135,21 @@ class MyListFragment : Fragment() {
             viewLifecycleOwner,
             Lifecycle.State.RESUMED,
         )
+    }
+
+    private fun themeFor(itemId: Int): ThemeMode? = when (itemId) {
+        R.id.theme_system -> ThemeMode.SYSTEM
+        R.id.theme_light -> ThemeMode.LIGHT
+        R.id.theme_dark -> ThemeMode.DARK
+        else -> null
+    }
+
+    /** Записва избора и сменя темата веднага (Activity-то се пресъздава автоматично). */
+    private fun changeTheme(mode: ThemeMode) {
+        val prefs = ThemePreferences(requireContext())
+        if (prefs.themeMode == mode) return
+        prefs.themeMode = mode
+        AppCompatDelegate.setDefaultNightMode(mode.nightMode)
     }
 
     private fun setupSearch(item: MenuItem) {

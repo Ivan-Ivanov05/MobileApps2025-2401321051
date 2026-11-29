@@ -20,6 +20,10 @@
     <string name="sort_date">Последно променени</string>
     <string name="sort_title">По заглавие</string>
     <string name="sort_rating">По оценка</string>
+    <string name="theme">Тема</string>
+    <string name="theme_system">Като системата</string>
+    <string name="theme_light">Светла</string>
+    <string name="theme_dark">Тъмна</string>
     <string name="search_my_list">Търси в списъка</string>
     <string name="stats_with_rating">Общо: %1$d · Гледани: %2$d · Средна оценка: %3$.1f ★</string>
     <string name="stats_no_rating">Общо: %1$d · Гледани: %2$d</string>

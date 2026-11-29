@@ -6,6 +6,7 @@ import bg.uni_plovdiv.fmi.movietracker.data.local.Movie
 import bg.uni_plovdiv.fmi.movietracker.data.repository.MovieRepository
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieQuery
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieSorter
+import bg.uni_plovdiv.fmi.movietracker.domain.MovieStats
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieStatus
 import bg.uni_plovdiv.fmi.movietracker.domain.SortOrder
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -36,6 +38,11 @@ class MyListViewModel(private val repository: MovieRepository) : ViewModel() {
         _query,
     ) { list, order, query -> MovieSorter.sort(list.filter { MovieQuery.matches(it, query) }, order) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** Статистика за целия списък (независимо от филтъра и търсенето). */
+    val stats: StateFlow<MovieStats> = repository.observeMovies(null)
+        .map(MovieStats::from)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MovieStats())
 
     private var lastDeleted: Movie? = null
 

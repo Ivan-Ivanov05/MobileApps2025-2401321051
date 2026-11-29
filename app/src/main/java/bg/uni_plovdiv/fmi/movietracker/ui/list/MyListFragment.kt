@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import bg.uni_plovdiv.fmi.movietracker.R
 import bg.uni_plovdiv.fmi.movietracker.databinding.FragmentMyListBinding
+import bg.uni_plovdiv.fmi.movietracker.domain.MovieStats
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieStatus
 import bg.uni_plovdiv.fmi.movietracker.domain.SortOrder
 import bg.uni_plovdiv.fmi.movietracker.ui.common.AppViewModelProvider
@@ -67,6 +68,7 @@ class MyListFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { viewModel.stats.collect(::renderStats) }
                 viewModel.movies.collect { movies ->
                     adapter.submitList(movies)
                     val query = viewModel.query.value
@@ -75,6 +77,16 @@ class MyListFragment : Fragment() {
                     binding.textEmpty.visibility = if (movies.isEmpty()) View.VISIBLE else View.GONE
                 }
             }
+        }
+    }
+
+    private fun renderStats(stats: MovieStats) {
+        binding.textStats.visibility = if (stats.total == 0) View.GONE else View.VISIBLE
+        val average = stats.averageRating
+        binding.textStats.text = if (average == null) {
+            getString(R.string.stats_no_rating, stats.total, stats.watched)
+        } else {
+            getString(R.string.stats_with_rating, stats.total, stats.watched, average)
         }
     }
 

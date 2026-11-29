@@ -44,6 +44,9 @@ class EditMovieViewModel(
     private val movieId: Long = savedStateHandle.get<Long>(ARG_MOVIE_ID) ?: 0L
     private var original: Movie? = null
 
+    /** Формата такава, каквато е била при отваряне - за проверка за незапазени промени. */
+    private var initialForm = MovieForm()
+
     private val _state = MutableStateFlow(EditUiState(isNew = movieId == 0L))
     val state: StateFlow<EditUiState> = _state.asStateFlow()
 
@@ -57,14 +60,28 @@ class EditMovieViewModel(
             viewModelScope.launch {
                 val movie = repository.getMovie(movieId)
                 original = movie
+                initialForm = movie?.toForm() ?: MovieForm()
                 _state.value = EditUiState(
                     isNew = movie == null,
                     isLoaded = true,
-                    form = movie?.toForm() ?: MovieForm(),
+                    form = initialForm,
                 )
             }
         }
     }
+
+    /** True, ако потребителят е променил нещо спрямо отворената форма. */
+    fun hasUnsavedChanges(form: MovieForm): Boolean = form.normalized() != initialForm.normalized()
+
+    private fun MovieForm.normalized() = copy(
+        title = title.trim(),
+        year = year.trim(),
+        genre = genre.trim(),
+        overview = overview.trim(),
+        note = note.trim(),
+        // оценка има значение само за гледан филм
+        rating = if (status == MovieStatus.WATCHED) rating else 0,
+    )
 
     /** Create (нов филм) или Update (съществуващ). */
     fun save(form: MovieForm) {

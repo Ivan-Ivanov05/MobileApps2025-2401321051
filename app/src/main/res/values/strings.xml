@@ -51,6 +51,10 @@
     <string name="error_year_invalid">Невалидна година (1888 – 2100)</string>
     <string name="error_rating_invalid">Оценката трябва да е от 0 до 5</string>
     <string name="movie_saved">Филмът е запазен</string>
+    <string name="discard_title">Незапазени промени</string>
+    <string name="discard_message">Ако излезеш сега, промените няма да бъдат запазени.</string>
+    <string name="discard">Изхвърли</string>
+    <string name="keep_editing">Продължи</string>
 
     <!-- Търсене -->
     <string name="search_hint">Търси филм (напр. Inception)</string>

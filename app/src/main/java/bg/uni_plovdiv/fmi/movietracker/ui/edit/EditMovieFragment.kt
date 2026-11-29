@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -16,6 +17,7 @@ import bg.uni_plovdiv.fmi.movietracker.databinding.FragmentEditMovieBinding
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieStatus
 import bg.uni_plovdiv.fmi.movietracker.domain.ValidationError
 import bg.uni_plovdiv.fmi.movietracker.ui.common.AppViewModelProvider
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class EditMovieFragment : Fragment() {
@@ -36,6 +38,7 @@ class EditMovieFragment : Fragment() {
 
         binding.toggleStatus.addOnButtonCheckedListener { _, _, _ -> updateRatingVisibility() }
         binding.buttonSave.setOnClickListener { viewModel.save(readForm()) }
+        setupBackConfirmation()
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -50,6 +53,30 @@ class EditMovieFragment : Fragment() {
                 }
             }
         }
+    }
+
+    /** При „назад“ с незапазени промени пита потребителя дали да ги изхвърли. */
+    private fun setupBackConfirmation() {
+        val callback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (!viewModel.hasUnsavedChanges(readForm())) {
+                    leave()
+                    return
+                }
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.discard_title)
+                    .setMessage(R.string.discard_message)
+                    .setNegativeButton(R.string.keep_editing, null)
+                    .setPositiveButton(R.string.discard) { _, _ -> leave() }
+                    .show()
+            }
+
+            private fun leave() {
+                isEnabled = false
+                findNavController().navigateUp()
+            }
+        }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
     }
 
     private fun render(state: EditUiState) {

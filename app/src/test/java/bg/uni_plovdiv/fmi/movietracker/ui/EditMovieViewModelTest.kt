@@ -81,4 +81,27 @@ class EditMovieViewModelTest {
         assertEquals("New", updated.title)
         assertEquals("url", updated.posterUrl) // полетата от API се запазват
     }
+
+    @Test
+    fun newMovie_untouchedForm_hasNoUnsavedChanges() = runTest(mainRule.dispatcher) {
+        val vm = vm()
+        assertFalse(vm.hasUnsavedChanges(MovieForm()))
+        assertFalse(vm.hasUnsavedChanges(MovieForm(title = "   ")))
+    }
+
+    @Test
+    fun newMovie_typedTitle_hasUnsavedChanges() = runTest(mainRule.dispatcher) {
+        assertTrue(vm().hasUnsavedChanges(MovieForm(title = "Dune")))
+    }
+
+    @Test
+    fun existingMovie_detectsOnlyRealChanges() = runTest(mainRule.dispatcher) {
+        val id = repository.saveMovie(Movie(title = "Up", note = "great"))
+        val vm = vm(id)
+        advanceUntilIdle()
+        val loaded = vm.state.value.form
+        assertFalse(vm.hasUnsavedChanges(loaded))
+        assertFalse(vm.hasUnsavedChanges(loaded.copy(rating = 3))) // рейтинг за негледан филм се игнорира
+        assertTrue(vm.hasUnsavedChanges(loaded.copy(note = "changed")))
+    }
 }

@@ -20,6 +20,10 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            // JaCoCo отчет за покритието на unit тестовете (изискване: >= 15%)
+            enableUnitTestCoverage = true
+        }
         release {
             // Debug ключът се ползва само за курсовия проект, за да може APK-то да се инсталира директно.
             signingConfig = signingConfigs.getByName("debug")

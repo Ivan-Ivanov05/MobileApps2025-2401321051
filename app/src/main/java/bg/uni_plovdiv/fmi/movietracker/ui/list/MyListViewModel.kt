@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bg.uni_plovdiv.fmi.movietracker.data.local.Movie
 import bg.uni_plovdiv.fmi.movietracker.data.repository.MovieRepository
+import bg.uni_plovdiv.fmi.movietracker.domain.MovieQuery
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieSorter
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieStatus
 import bg.uni_plovdiv.fmi.movietracker.domain.SortOrder
@@ -25,11 +26,15 @@ class MyListViewModel(private val repository: MovieRepository) : ViewModel() {
     private val _sort = MutableStateFlow(SortOrder.DATE)
     val sort: StateFlow<SortOrder> = _sort.asStateFlow()
 
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
+
     /** Read: списъкът се обновява автоматично при всяка промяна в Room. */
     val movies: StateFlow<List<Movie>> = combine(
         _filter.flatMapLatest { repository.observeMovies(it) },
         _sort,
-    ) { list, order -> MovieSorter.sort(list, order) }
+        _query,
+    ) { list, order, query -> MovieSorter.sort(list.filter { MovieQuery.matches(it, query) }, order) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     private var lastDeleted: Movie? = null
@@ -40,6 +45,10 @@ class MyListViewModel(private val repository: MovieRepository) : ViewModel() {
 
     fun setSort(order: SortOrder) {
         _sort.value = order
+    }
+
+    fun setQuery(query: String) {
+        _query.value = query
     }
 
     fun toggleStatus(movie: Movie) {

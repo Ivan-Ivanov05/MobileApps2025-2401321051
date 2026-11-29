@@ -20,6 +20,8 @@
     <string name="sort_date">Последно променени</string>
     <string name="sort_title">По заглавие</string>
     <string name="sort_rating">По оценка</string>
+    <string name="search_my_list">Търси в списъка</string>
+    <string name="no_match">Няма филми, които съвпадат с „%1$s“</string>
 
     <!-- Статус -->
     <string name="status_watchlist">За гледане</string>

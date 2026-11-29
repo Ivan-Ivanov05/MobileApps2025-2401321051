@@ -84,4 +84,20 @@ class MyListViewModelTest {
         assertEquals(SortOrder.TITLE, vm.sort.value)
         assertEquals(listOf("Alien", "Zodiac"), vm.movies.value.map { it.title })
     }
+
+    @Test
+    fun query_filtersList() = runTest(mainRule.dispatcher) {
+        repository.saveMovie(Movie(title = "Dune"))
+        repository.saveMovie(Movie(title = "Up"))
+        val vm = MyListViewModel(repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.movies.collect {} }
+
+        vm.setQuery("du")
+        advanceUntilIdle()
+        assertEquals(listOf("Dune"), vm.movies.value.map { it.title })
+
+        vm.setQuery("")
+        advanceUntilIdle()
+        assertEquals(2, vm.movies.value.size)
+    }
 }

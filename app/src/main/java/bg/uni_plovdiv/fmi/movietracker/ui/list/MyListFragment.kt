@@ -7,6 +7,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
@@ -68,6 +69,9 @@ class MyListFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.movies.collect { movies ->
                     adapter.submitList(movies)
+                    val query = viewModel.query.value
+                    binding.textEmpty.text =
+                        if (query.isBlank()) getString(R.string.empty_list) else getString(R.string.no_match, query)
                     binding.textEmpty.visibility = if (movies.isEmpty()) View.VISIBLE else View.GONE
                 }
             }
@@ -79,6 +83,7 @@ class MyListFragment : Fragment() {
             object : MenuProvider {
                 override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                     menuInflater.inflate(R.menu.menu_my_list, menu)
+                    setupSearch(menu.findItem(R.id.action_search))
                 }
 
                 override fun onPrepareMenu(menu: Menu) {
@@ -104,6 +109,26 @@ class MyListFragment : Fragment() {
             },
             viewLifecycleOwner,
             Lifecycle.State.RESUMED,
+        )
+    }
+
+    private fun setupSearch(item: MenuItem) {
+        val searchView = item.actionView as SearchView
+        searchView.queryHint = getString(R.string.search_my_list)
+        val current = viewModel.query.value
+        if (current.isNotEmpty()) {
+            item.expandActionView()
+            searchView.setQuery(current, false)
+        }
+        searchView.setOnQueryTextListener(
+            object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(query: String?): Boolean = false
+
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    viewModel.setQuery(newText.orEmpty())
+                    return true
+                }
+            },
         )
     }
 

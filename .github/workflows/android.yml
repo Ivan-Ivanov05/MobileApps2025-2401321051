@@ -29,10 +29,13 @@ jobs:
       - name: Unit tests + coverage report
         run: ./gradlew testDebugUnitTest createDebugUnitTestCoverageReport --stacktrace
 
+      - name: Android Lint
+        run: ./gradlew lintDebug --stacktrace
+
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
-      - name: Upload test and coverage reports
+      - name: Upload test, coverage and lint reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -40,3 +43,4 @@ jobs:
           path: |
             app/build/reports/tests/
             app/build/reports/coverage/
+            app/build/reports/lint-results-debug.html

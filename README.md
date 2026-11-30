@@ -19,18 +19,26 @@ MovieTracker е личен дневник за филми. Потребител�
 1. **Моят списък** (начален екран) – показва всички записани филми от локалната Room база.
    Филтрира се с чипове *Всички / За гледане / Гледани*.
    - бутон ✓ върху картата сменя статуса (За гледане ⇄ Гледан);
-   - swipe наляво/надясно изтрива филма, с възможност за **Отмени** (Snackbar).
+   - swipe наляво/надясно изтрива филма, с възможност за **Отмени** (Snackbar);
+   - поле **„Търси в списъка“** филтрира по заглавие, а менюто **Сортиране** подрежда по
+     последна промяна, заглавие или оценка;
+   - над списъка има статистика: *общо / гледани / средна оценка*.
 2. **Добави филм** (бутон „+“) – форма за ръчно добавяне: заглавие, година, жанр, описание,
    статус, оценка и бележка. Полетата се валидират (задължително заглавие, година 1888–2100).
+   Ако има **незапазени промени** и потребителят натисне „Назад“, се показва потвърждение
+   *Продължи / Изхвърли*.
 3. **Детайли** (тап върху филм) – постер, описание, оценка и бележка + бутони
    **Редактирай**, **Сподели** и **Изтрий** (с потвърждение).
 4. **Търсене** – при писане (debounce 400 ms) приложението прави REST заявка към
    iTunes Search API, показва резултатите с постери и с бутон „+“ ги добавя в списъка.
    Дубликати не се допускат. Обработени са състоянията *зареждане / празно / няма интернет / грешка*.
+   Ако филтърът `media=movie` на Apple не върне нищо (известен проблем на API-то), приложението
+   прави резервно търсене без филтър и показва само пълнометражните филми (`kind = feature-movie`).
 5. **Сподели** – Share Intent (`ACTION_SEND`) изпраща форматиран текст за филма
    към Viber, Messenger, Gmail и др.
 6. Данните се пазят в SQLite (Room) и **остават след рестарт** на приложението.
-7. Поддържа **светла и тъмна тема** (Material 3 DayNight) според системните настройки.
+7. **Светла и тъмна тема** (Material 3 DayNight) – по подразбиране следва системата, а от менюто
+   **Тема** може да се избере *Като системата / Светла / Тъмна*. Изборът се пази и след рестарт.
 
 | Изискване | Реализация |
 |---|---|
@@ -38,9 +46,10 @@ MovieTracker е личен дневник за филми. Потребител�
 | UI | Material 3, light/dark тема |
 | Локална БД | Room (`movies` таблица) |
 | CRUD | Create (форма/търсене), Read (списък/детайли), Update (редакция, статус), Delete (swipe, бутон) |
-| Допълнителна функционалност | REST (Retrofit + iTunes Search API), Share Intent |
+| Допълнителна функционалност | REST (Retrofit + iTunes Search API), Share Intent, сортиране, търсене в списъка, статистика, избор на тема |
 | Архитектура | MVVM + Repository + DI (AppContainer) |
-| Тестове | Unit тестове (JUnit + coroutines-test) + UI тест (Espresso) |
+| Тестове | 67 unit теста (JUnit + coroutines-test) + UI тест (Espresso) |
+| Качество на кода | Android Lint + JaCoCo покритие в GitHub Actions |
 
 ## 3. Архитектура
 
@@ -71,8 +80,10 @@ app/src/main/java/bg/uni_plovdiv/fmi/movietracker/
 ├── data/
 │   ├── local/   Movie (Entity), MovieDao, AppDatabase
 │   ├── remote/  MovieApi, DTO + mapper
-│   └── repository/ MovieRepository, DefaultMovieRepository
-├── domain/      MovieStatus, SearchResult, MovieValidator, ShareTextBuilder
+│   ├── repository/ MovieRepository, DefaultMovieRepository
+│   └── settings/ ThemePreferences (SharedPreferences)
+├── domain/      MovieStatus, SearchResult, MovieValidator, ShareTextBuilder,
+│                MovieQuery, MovieSorter, SortOrder, MovieStats, ThemeMode
 └── ui/          MainActivity, list/, search/, edit/, details/, common/
 ```
 
@@ -101,14 +112,16 @@ app/src/main/java/bg/uni_plovdiv/fmi/movietracker/
 
 | Вид | Брой | Какво покрива | Команда |
 |---|---|---|---|
-| Unit (JUnit + coroutines-test) | 34 | ViewModel-и, Repository, валидация, mapper, Share текст | `./gradlew testDebugUnitTest` |
+| Unit (JUnit + coroutines-test) | 67 | ViewModel-и (списък, търсене, форма, детайли), Repository, валидация, mapper, сортиране, търсене, статистика, тема, Share текст | `./gradlew testDebugUnitTest` |
 | UI (Espresso) | 2 | Основният сценарий: добавяне на филм → вижда се в списъка | `./gradlew connectedDebugAndroidTest` |
 | Room (instrumented) | 1 | CRUD върху реална in-memory база | `./gradlew connectedDebugAndroidTest` |
 
 - **Покритие (JaCoCo):** `./gradlew createDebugUnitTestCoverageReport` →
   `app/build/reports/coverage/test/debug/index.html`
-- **CI:** при всеки push GitHub Actions пуска unit тестовете, генерира отчета за покритие и билдва APK
-  (`.github/workflows/android.yml`). Отчетите се качват като artifact „reports“.
+- **Android Lint:** `./gradlew lintDebug` → `app/build/reports/lint-results-debug.html`
+  (грешките спират билда – `abortOnError = true`).
+- **CI:** при всеки push GitHub Actions пуска unit тестовете, генерира отчета за покритие, пуска
+  Android Lint и билдва APK (`.github/workflows/android.yml`). Отчетите се качват като artifact „reports“.
 - В unit тестовете се ползват fake имплементации (`FakeMovieDao`, `FakeMovieApi`) – възможно е, защото
   Repository и API-то се подават през конструктора (DI).
 
@@ -124,5 +137,5 @@ app/src/main/java/bg/uni_plovdiv/fmi/movietracker/
 
 ## 9. APK
 
-Готовият файл е в [`/apk/app-release.apk`](apk/app-release.apk) (подписан, ≤ 60 MB).
+Готовият файл е в [`/apk/app-release.apk`](apk/app-release.apk) (подписан, ~6 MB).
 Инсталиране: копирай го на телефона и го отвори (разреши „Инсталиране от неизвестни източници“).

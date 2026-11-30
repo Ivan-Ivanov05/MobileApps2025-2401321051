@@ -1,6 +1,7 @@
 package bg.uni_plovdiv.fmi.movietracker.data
 
 import bg.uni_plovdiv.fmi.movietracker.data.local.Movie
+import bg.uni_plovdiv.fmi.movietracker.data.remote.MovieApi
 import bg.uni_plovdiv.fmi.movietracker.data.remote.toSearchResult
 import bg.uni_plovdiv.fmi.movietracker.data.repository.DefaultMovieRepository
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieStatus
@@ -71,6 +72,32 @@ class DefaultMovieRepositoryTest {
         val results = repository.searchRemote(" a ")
         assertEquals("a", api.lastTerm)
         assertEquals(listOf(1L, 2L), results.map { it.remoteId })
+    }
+
+    @Test
+    fun searchRemote_alwaysAsksTheUsStore() = runTest {
+        api.results = listOf(FakeMovieApi.dto(1, "Inception"))
+        repository.searchRemote("inception")
+        assertEquals("US", api.lastCountry)
+        assertEquals(listOf<String?>(MovieApi.MEDIA_MOVIE), api.requestedMedia)
+    }
+
+    @Test
+    fun searchRemote_emptyMovieSearch_fallsBackToUnfilteredAndKeepsOnlyMovies() = runTest {
+        api.unfilteredResults = listOf(
+            FakeMovieApi.dto(1, "Inception (Soundtrack)", kind = "song"),
+            FakeMovieApi.dto(2, "Inception"),
+        )
+        val results = repository.searchRemote("inception")
+
+        assertEquals(listOf<String?>(MovieApi.MEDIA_MOVIE, null), api.requestedMedia)
+        assertEquals(listOf("Inception"), results.map { it.title })
+    }
+
+    @Test
+    fun searchRemote_bothSearchesEmpty_returnsEmptyList() = runTest {
+        assertTrue(repository.searchRemote("nothing").isEmpty())
+        assertEquals(2, api.calls)
     }
 
     @Test

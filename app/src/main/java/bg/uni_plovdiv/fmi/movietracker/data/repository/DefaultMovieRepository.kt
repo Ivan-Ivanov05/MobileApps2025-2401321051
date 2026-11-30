@@ -3,6 +3,7 @@ package bg.uni_plovdiv.fmi.movietracker.data.repository
 import bg.uni_plovdiv.fmi.movietracker.data.local.Movie
 import bg.uni_plovdiv.fmi.movietracker.data.local.MovieDao
 import bg.uni_plovdiv.fmi.movietracker.data.remote.MovieApi
+import bg.uni_plovdiv.fmi.movietracker.data.remote.SearchResponseDto
 import bg.uni_plovdiv.fmi.movietracker.data.remote.toSearchResult
 import bg.uni_plovdiv.fmi.movietracker.domain.MovieStatus
 import bg.uni_plovdiv.fmi.movietracker.domain.SearchResult
@@ -41,10 +42,17 @@ class DefaultMovieRepository(
     }
 
     override suspend fun searchRemote(query: String): List<SearchResult> {
-        if (query.isBlank()) return emptyList()
-        return api.searchMovies(query.trim()).results.mapNotNull { it.toSearchResult() }
-            .distinctBy { it.remoteId }
+        val term = query.trim()
+        if (term.isEmpty()) return emptyList()
+        val movies = api.searchMovies(term).toResults()
+        if (movies.isNotEmpty()) return movies
+        // Филтърът media=movie на Apple понякога връща 0 резултата, дори за известни филми.
+        // Резервно търсене без филтър – от резултатите се пазят само филмите (kind = feature-movie).
+        return api.searchMovies(term, media = null, entity = null, limit = FALLBACK_LIMIT).toResults()
     }
+
+    private fun SearchResponseDto.toResults(): List<SearchResult> =
+        results.mapNotNull { it.toSearchResult() }.distinctBy { it.remoteId }
 
     override suspend fun addFromSearch(result: SearchResult): Boolean {
         if (dao.existsByRemoteId(result.remoteId)) return false
@@ -61,5 +69,10 @@ class DefaultMovieRepository(
             ),
         )
         return true
+    }
+
+    companion object {
+        /** Без media филтър идват и песни, книги и т.н., затова се искат повече резултати. */
+        const val FALLBACK_LIMIT = 200
     }
 }

@@ -9,6 +9,7 @@ data class SearchResponseDto(
 )
 
 data class MovieDto(
+    @SerializedName("kind") val kind: String? = null,
     @SerializedName("trackId") val trackId: Long? = null,
     @SerializedName("trackName") val trackName: String? = null,
     @SerializedName("releaseDate") val releaseDate: String? = null,
@@ -18,8 +19,12 @@ data class MovieDto(
     @SerializedName("shortDescription") val shortDescription: String? = null,
 )
 
-/** Превръща DTO от API-то в домейн модел. Връща null при непълни данни. */
+/** Типът на пълнометражните филми в iTunes. */
+const val KIND_FEATURE_MOVIE = "feature-movie"
+
+/** Превръща DTO от API-то в домейн модел. Връща null при непълни данни или ако не е филм. */
 fun MovieDto.toSearchResult(): SearchResult? {
+    if (kind != null && kind != KIND_FEATURE_MOVIE) return null
     val id = trackId ?: return null
     val title = trackName?.takeIf { it.isNotBlank() } ?: return null
     return SearchResult(

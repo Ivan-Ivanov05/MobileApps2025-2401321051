@@ -27,9 +27,10 @@ android {
         release {
             // Debug ключът се ползва само за курсовия проект, за да може APK-то да се инсталира директно.
             signingConfig = signingConfigs.getByName("debug")
+            // R8 оптимизацията е изключена: с packageScope върху kotlin/androidx приложението
+            // крашваше при старт (IllegalAccessError в kotlin.sequences при създаване на NavController).
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
             }
         }
     }
@@ -40,6 +41,12 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+    }
+    lint {
+        // Android Lint: пуска се и в CI (lintDebug); грешките спират билда, отчетът е в HTML.
+        abortOnError = true
+        warningsAsErrors = false
+        htmlReport = true
     }
 }
 

@@ -24,6 +24,12 @@ class MovieMapperTest {
     }
 
     @Test
+    fun nonMovieKind_isSkipped() {
+        assertNull(FakeMovieApi.dto(1, "Inception (Soundtrack)", kind = "song").toSearchResult())
+        assertEquals("X", MovieDto(trackId = 1, trackName = "X").toSearchResult()!!.title)
+    }
+
+    @Test
     fun invalidReleaseDate_givesNullYear() {
         assertNull(MovieDto(trackId = 1, trackName = "X", releaseDate = "n/a").toSearchResult()!!.year)
     }
